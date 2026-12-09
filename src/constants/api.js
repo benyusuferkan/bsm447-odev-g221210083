@@ -8,11 +8,16 @@ export function getPostsByTagUrl(tag = DEFAULT_TAG) {
   return `${API_BASE_URL}/tag/${encodeURIComponent(tag)}`;
 }
 
+// Metindeki toplam kelime sayisini hesaplar
+export function countWords(text) {
+  if (!text || typeof text !== 'string') {
+    return 0;
+  }
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
 // Kelime sayisindan tahmini okuma suresini hesaplar (dakikada 200 kelime)
 export function calculateReadingTime(text) {
-  if (!text || typeof text !== 'string') {
-    return 1;
-  }
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200));
+  const wordCount = countWords(text);
+  return Math.max(1, Math.ceil(wordCount / 200));
 }

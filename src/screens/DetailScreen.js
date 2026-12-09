@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { calculateReadingTime } from '../constants/api';
+import { Ionicons } from '@expo/vector-icons';
+import { calculateReadingTime, countWords } from '../constants/api';
 
 export default function DetailScreen({ route }) {
   // Secilen kayit navigasyon parametresiyle (route.params) alinir
@@ -14,22 +15,75 @@ export default function DetailScreen({ route }) {
     );
   }
 
+  const wordCount = countWords(post.body);
   const readingMinutes = calculateReadingTime(post.body);
+  const likes = post.reactions?.likes ?? 0;
+  const dislikes = post.reactions?.dislikes ?? 0;
+  const views = post.views ?? 0;
+  const tags = Array.isArray(post.tags) ? post.tags : [];
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{post.title}</Text>
-      <Text style={styles.meta}>Tahmini okuma süresi: {readingMinutes} dk</Text>
-      <Text style={styles.body}>{post.body}</Text>
+      <View style={styles.articleCard}>
+        <Text style={styles.title}>{post.title}</Text>
+
+        <View style={styles.readingRow}>
+          <Ionicons name="time-outline" size={16} color="#3c40c6" />
+          <Text style={styles.readingText}>
+            Tahmini okuma süresi: {readingMinutes} dk ({wordCount} kelime)
+          </Text>
+        </View>
+
+        {tags.length > 0 && (
+          <View style={styles.tagsSection}>
+            <Text style={styles.sectionLabel}>Etiketler</Text>
+            <View style={styles.tagsRow}>
+              {tags.map((tag) => (
+                <View key={tag} style={styles.tagChip}>
+                  <Text style={styles.tagText}>#{tag}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        <View style={styles.divider} />
+
+        <Text style={styles.body}>{post.body}</Text>
+      </View>
+
+      <View style={styles.statsCard}>
+        <Text style={styles.sectionLabel}>Yazı İstatistikleri</Text>
+        <View style={styles.statsRow}>
+          <View style={styles.statBox}>
+            <Ionicons name="thumbs-down-outline" size={20} color="#eb3b5a" />
+            <Text style={styles.statValue}>{dislikes}</Text>
+            <Text style={styles.statLabel}>Beğenmeme</Text>
+          </View>
+
+          <View style={styles.statBox}>
+            <Ionicons name="heart-outline" size={20} color="#ef5777" />
+            <Text style={styles.statValue}>{likes}</Text>
+            <Text style={styles.statLabel}>Beğeni</Text>
+          </View>
+
+          <View style={styles.statBox}>
+            <Ionicons name="eye-outline" size={20} color="#3c40c6" />
+            <Text style={styles.statValue}>{views}</Text>
+            <Text style={styles.statLabel}>Görüntülenme</Text>
+          </View>
+        </View>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
-    backgroundColor: '#ffffff',
+    padding: 16,
+    backgroundColor: '#f5f6fa',
     flexGrow: 1,
+    gap: 14,
   },
   centered: {
     flex: 1,
@@ -41,20 +95,103 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#485460',
   },
+  articleCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 18,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+  },
   title: {
     fontSize: 22,
     fontWeight: 'bold',
     color: '#1e272e',
-    marginBottom: 8,
+    lineHeight: 29,
+    marginBottom: 10,
   },
-  meta: {
+  readingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 14,
+  },
+  readingText: {
     fontSize: 13,
+    color: '#485460',
+    fontWeight: '500',
+  },
+  tagsSection: {
+    marginBottom: 4,
+  },
+  sectionLabel: {
+    fontSize: 13,
+    fontWeight: '600',
     color: '#808e9b',
-    marginBottom: 16,
+    marginBottom: 8,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  tagChip: {
+    backgroundColor: '#eef0ff',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#d6daff',
+  },
+  tagText: {
+    fontSize: 13,
+    color: '#3c40c6',
+    fontWeight: '600',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#eceff4',
+    marginVertical: 16,
   },
   body: {
     fontSize: 16,
-    lineHeight: 24,
+    lineHeight: 26,
     color: '#2f3640',
+  },
+  statsCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 18,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  statBox: {
+    flex: 1,
+    backgroundColor: '#f8f9fc',
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+    gap: 4,
+  },
+  statValue: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#1e272e',
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#485460',
   },
 });
