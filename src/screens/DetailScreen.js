@@ -1,9 +1,15 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { calculateReadingTime, countWords } from '../constants/api';
 
-export default function DetailScreen({ route }) {
+export default function DetailScreen({ route, navigation }) {
   // Secilen kayit navigasyon parametresiyle (route.params) alinir
   const { post } = route.params || {};
 
@@ -14,6 +20,17 @@ export default function DetailScreen({ route }) {
       </View>
     );
   }
+
+  // Bir etiket cipine dokunuldugunda Liste ekranina o etiketi parametre olarak gonderir
+  const handleTagPress = (selectedTag) => {
+    navigation.navigate('MainTabs', {
+      screen: 'Liste',
+      params: {
+        tag: selectedTag,
+        requestId: Date.now(),
+      },
+    });
+  };
 
   const wordCount = countWords(post.body);
   const readingMinutes = calculateReadingTime(post.body);
@@ -36,12 +53,20 @@ export default function DetailScreen({ route }) {
 
         {tags.length > 0 && (
           <View style={styles.tagsSection}>
-            <Text style={styles.sectionLabel}>Etiketler</Text>
+            <Text style={styles.sectionLabel}>
+              Etiketler (listelemek için dokunun)
+            </Text>
             <View style={styles.tagsRow}>
               {tags.map((tag) => (
-                <View key={tag} style={styles.tagChip}>
+                <TouchableOpacity
+                  key={tag}
+                  style={styles.tagChip}
+                  activeOpacity={0.7}
+                  onPress={() => handleTagPress(tag)}
+                >
+                  <Ionicons name="pricetag-outline" size={13} color="#3c40c6" />
                   <Text style={styles.tagText}>#{tag}</Text>
-                </View>
+                </TouchableOpacity>
               ))}
             </View>
           </View>
@@ -140,8 +165,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tagChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: '#eef0ff',
-    paddingVertical: 6,
+    paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: 16,
     borderWidth: 1,

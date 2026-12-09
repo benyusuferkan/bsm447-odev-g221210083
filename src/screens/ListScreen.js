@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -12,19 +12,20 @@ import { Ionicons } from '@expo/vector-icons';
 import PostCard from '../components/PostCard';
 import { DEFAULT_TAG, getPostsByTagUrl } from '../constants/api';
 
-export default function ListScreen({ navigation }) {
+export default function ListScreen({ navigation, route }) {
+  const [activeTag, setActiveTag] = useState(DEFAULT_TAG);
   const [posts, setPosts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Uygulama calisirken API adresinden "mystery" etiketli yazilari ceker
-  const fetchPosts = async () => {
+  // Secili etikete gore API adresinden (posts/tag/{etiket}) yazilari ceker
+  const fetchPosts = useCallback(async (tagToLoad) => {
     try {
       setLoading(true);
       setError(null);
 
-      const response = await fetch(getPostsByTagUrl(DEFAULT_TAG));
+      const response = await fetch(getPostsByTagUrl(tagToLoad));
       if (!response.ok) {
         throw new Error('Sunucudan geçerli yanıt alınamadı.');
       }
@@ -36,11 +37,28 @@ export default function ListScreen({ navigation }) {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchPosts();
   }, []);
+
+  // Detay ekranindaki bir etiket cipine dokunuldugunda gelen etiketi uygular
+  useEffect(() => {
+    const incomingTag = route?.params?.tag;
+    if (incomingTag) {
+      setSearchQuery('');
+      setActiveTag(incomingTag);
+    }
+  }, [route?.params?.tag, route?.params?.requestId]);
+
+  // Aktif etiket degistiginde yeni etiketin yazilarini API'den ceker ve basligi gunceller
+  useEffect(() => {
+    navigation.setOptions({ title: `Yazılar (#${activeTag})` });
+    fetchPosts(activeTag);
+  }, [activeTag, fetchPosts, navigation]);
+
+  const handleResetTag = () => {
+    setSearchQuery('');
+    setActiveTag(DEFAULT_TAG);
+    navigation.setParams({ tag: DEFAULT_TAG, requestId: Date.now() });
+  };
 
   // Buyuk/kucuk harfe duyarsiz arama suzmesi
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -52,7 +70,9 @@ export default function ListScreen({ navigation }) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#3c40c6" />
-        <Text style={styles.statusText}>Yazılar yükleniyor...</Text>
+        <Text style={styles.statusText}>
+          #{activeTag} etiketli yazılar yükleniyor...
+        </Text>
       </View>
     );
   }
@@ -61,7 +81,10 @@ export default function ListScreen({ navigation }) {
     return (
       <View style={styles.centered}>
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={fetchPosts}>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => fetchPosts(activeTag)}
+        >
           <Text style={styles.retryButtonText}>Tekrar Dene</Text>
         </TouchableOpacity>
       </View>
@@ -91,6 +114,23 @@ export default function ListScreen({ navigation }) {
             </TouchableOpacity>
           )}
         </View>
+
+        <View style={styles.tagBar}>
+          <View style={styles.activeTagBadge}>
+            <Ionicons name="pricetag" size={13} color="#3c40c6" />
+            <Text style={styles.activeTagText}>Etiket: #{activeTag}</Text>
+          </View>
+
+          {activeTag !== DEFAULT_TAG && (
+            <TouchableOpacity
+              style={styles.resetTagButton}
+              onPress={handleResetTag}
+            >
+              <Ionicons name="refresh-outline" size={14} color="#ffffff" />
+              <Text style={styles.resetTagText}>#{DEFAULT_TAG} varsayılanına dön</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <FlatList
@@ -108,7 +148,7 @@ export default function ListScreen({ navigation }) {
           <Text style={styles.emptyText}>
             {normalizedQuery
               ? 'Sonuç bulunamadı.'
-              : 'Gösterilecek yazı bulunamadı.'}
+              : 'Bu etikette gösterilecek yazı bulunamadı.'}
           </Text>
         }
       />
@@ -125,6 +165,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 4,
+    gap: 8,
   },
   searchBox: {
     flexDirection: 'row',
@@ -143,9 +184,46 @@ const styles = StyleSheet.create({
     color: '#1e272e',
     paddingVertical: 8,
   },
+  tagBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  activeTagBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#eef0ff',
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#d6daff',
+  },
+  activeTagText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#3c40c6',
+  },
+  resetTagButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#3c40c6',
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+  },
+  resetTagText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
   listContent: {
     padding: 16,
-    paddingTop: 12,
+    paddingTop: 10,
   },
   centered: {
     flex: 1,
