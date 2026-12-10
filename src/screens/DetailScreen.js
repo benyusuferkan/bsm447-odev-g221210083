@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -6,12 +6,34 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { calculateReadingTime, countWords } from '../constants/api';
+import { isPostSaved, toggleSavedPost } from '../utils/storage';
 
 export default function DetailScreen({ route, navigation }) {
   // Secilen kayit navigasyon parametresiyle (route.params) alinir
   const { post } = route.params || {};
+  const [isSaved, setIsSaved] = useState(false);
+
+  // Ekran odaklandiginda yazinin kayit durumunu AsyncStorage'dan kontrol eder
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      if (post?.id != null) {
+        isPostSaved(post.id).then((savedState) => {
+          if (active) {
+            setIsSaved(savedState);
+          }
+        });
+      }
+
+      return () => {
+        active = false;
+      };
+    }, [post?.id])
+  );
 
   if (!post) {
     return (
@@ -20,6 +42,12 @@ export default function DetailScreen({ route, navigation }) {
       </View>
     );
   }
+
+  // Kaydet / Kaydedilenlerden cikar dugmesine basildiginda kalici listeyi gunceller
+  const handleToggleSave = async () => {
+    const result = await toggleSavedPost(post);
+    setIsSaved(result.saved);
+  };
 
   // Bir etiket cipine dokunuldugunda Liste ekranina o etiketi parametre olarak gonderir
   const handleTagPress = (selectedTag) => {
@@ -76,6 +104,24 @@ export default function DetailScreen({ route, navigation }) {
 
         <Text style={styles.body}>{post.body}</Text>
       </View>
+
+      <TouchableOpacity
+        style={[
+          styles.saveButton,
+          isSaved ? styles.removeButton : styles.addButton,
+        ]}
+        activeOpacity={0.8}
+        onPress={handleToggleSave}
+      >
+        <Ionicons
+          name={isSaved ? 'bookmark' : 'bookmark-outline'}
+          size={20}
+          color="#ffffff"
+        />
+        <Text style={styles.saveButtonText}>
+          {isSaved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </TouchableOpacity>
 
       <View style={styles.statsCard}>
         <Text style={styles.sectionLabel}>Yazı İstatistikleri</Text>
@@ -189,6 +235,31 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 26,
     color: '#2f3640',
+  },
+  saveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  addButton: {
+    backgroundColor: '#3c40c6',
+  },
+  removeButton: {
+    backgroundColor: '#eb3b5a',
+  },
+  saveButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   statsCard: {
     backgroundColor: '#ffffff',
