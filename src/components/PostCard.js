@@ -9,6 +9,7 @@ export default function PostCard({ post, onPress }) {
   const likes = post.reactions?.likes ?? 0;
   const views = post.views ?? 0;
   const readingMinutes = calculateReadingTime(post.body);
+  const tags = Array.isArray(post.tags) ? post.tags.slice(0, 3) : [];
 
   return (
     <TouchableOpacity
@@ -23,6 +24,27 @@ export default function PostCard({ post, onPress }) {
       activeOpacity={0.75}
     >
       <Text style={[styles.title, { color: colors.text }]}>{post.title}</Text>
+
+      {tags.length > 0 && (
+        <View style={styles.tagsRow}>
+          {tags.map((tag) => (
+            <View
+              key={tag}
+              style={[
+                styles.miniTag,
+                {
+                  backgroundColor: colors.primarySoft,
+                  borderColor: colors.primaryBorder,
+                },
+              ]}
+            >
+              <Text style={[styles.miniTagText, { color: colors.primary }]}>
+                #{tag}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
 
       <View style={styles.statsRow}>
         <View style={styles.statItem}>
@@ -65,8 +87,24 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginBottom: 8,
     lineHeight: 22,
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 10,
+  },
+  miniTag: {
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  miniTagText: {
+    fontSize: 11,
+    fontWeight: '600',
   },
   statsRow: {
     flexDirection: 'row',

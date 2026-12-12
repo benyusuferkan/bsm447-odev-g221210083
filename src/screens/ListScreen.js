@@ -19,12 +19,17 @@ export default function ListScreen({ navigation, route }) {
   const [posts, setPosts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
   // Secili etikete gore API adresinden (posts/tag/{etiket}) yazilari ceker
-  const fetchPosts = useCallback(async (tagToLoad) => {
+  const fetchPosts = useCallback(async (tagToLoad, isPullRefresh = false) => {
     try {
-      setLoading(true);
+      if (isPullRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
       setError(null);
 
       const response = await fetch(getPostsByTagUrl(tagToLoad));
@@ -38,6 +43,7 @@ export default function ListScreen({ navigation, route }) {
       setError('Yazılar yüklenemedi. İnternet bağlantınızı kontrol edin.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, []);
 
@@ -128,18 +134,23 @@ export default function ListScreen({ navigation, route }) {
         </View>
 
         <View style={styles.tagBar}>
-          <View
-            style={[
-              styles.activeTagBadge,
-              {
-                backgroundColor: colors.primarySoft,
-                borderColor: colors.primaryBorder,
-              },
-            ]}
-          >
-            <Ionicons name="pricetag" size={13} color={colors.primary} />
-            <Text style={[styles.activeTagText, { color: colors.primary }]}>
-              Etiket: #{activeTag}
+          <View style={styles.tagInfoGroup}>
+            <View
+              style={[
+                styles.activeTagBadge,
+                {
+                  backgroundColor: colors.primarySoft,
+                  borderColor: colors.primaryBorder,
+                },
+              ]}
+            >
+              <Ionicons name="pricetag" size={13} color={colors.primary} />
+              <Text style={[styles.activeTagText, { color: colors.primary }]}>
+                Etiket: #{activeTag}
+              </Text>
+            </View>
+            <Text style={[styles.countText, { color: colors.textMuted }]}>
+              {filteredPosts.length} yazı
             </Text>
           </View>
 
@@ -165,6 +176,8 @@ export default function ListScreen({ navigation, route }) {
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.listContent}
         keyboardShouldPersistTaps="handled"
+        refreshing={refreshing}
+        onRefresh={() => fetchPosts(activeTag, true)}
         renderItem={({ item }) => (
           <PostCard
             post={item}
@@ -213,6 +226,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: 8,
+  },
+  tagInfoGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  countText: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   activeTagBadge: {
     flexDirection: 'row',
