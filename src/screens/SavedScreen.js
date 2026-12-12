@@ -9,9 +9,11 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import PostCard from '../components/PostCard';
+import { useTheme } from '../context/ThemeContext';
 import { getSavedPosts, removeSavedPost } from '../utils/storage';
 
 export default function SavedScreen({ navigation }) {
+  const { colors } = useTheme();
   const [savedPosts, setSavedPosts] = useState([]);
 
   // Sekme her acildiginda kaydedilen yazilari AsyncStorage'dan yukler
@@ -38,10 +40,16 @@ export default function SavedScreen({ navigation }) {
 
   if (savedPosts.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
-        <Ionicons name="bookmark-outline" size={52} color="#808e9b" />
-        <Text style={styles.emptyHeading}>Henüz kayıt yok</Text>
-        <Text style={styles.emptyDescription}>
+      <View
+        style={[styles.emptyContainer, { backgroundColor: colors.background }]}
+      >
+        <Ionicons name="bookmark-outline" size={52} color={colors.textMuted} />
+        <Text style={[styles.emptyHeading, { color: colors.text }]}>
+          Henüz kayıt yok
+        </Text>
+        <Text
+          style={[styles.emptyDescription, { color: colors.textSecondary }]}
+        >
           Yazı detayındaki &quot;Kaydet&quot; düğmesiyle eklediğiniz yazılar
           uygulama kapatılıp açılsa bile burada saklanır.
         </Text>
@@ -50,7 +58,7 @@ export default function SavedScreen({ navigation }) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <FlatList
         data={savedPosts}
         keyExtractor={(item) => String(item.id)}
@@ -62,12 +70,17 @@ export default function SavedScreen({ navigation }) {
               onPress={() => navigation.navigate('Detay', { post: item })}
             />
             <TouchableOpacity
-              style={styles.quickRemoveButton}
+              style={[
+                styles.quickRemoveButton,
+                { backgroundColor: colors.dangerSoft },
+              ]}
               activeOpacity={0.75}
               onPress={() => handleRemove(item.id)}
             >
-              <Ionicons name="trash-outline" size={15} color="#eb3b5a" />
-              <Text style={styles.quickRemoveText}>Kaydedilenlerden çıkar</Text>
+              <Ionicons name="trash-outline" size={15} color={colors.danger} />
+              <Text style={[styles.quickRemoveText, { color: colors.danger }]}>
+                Kaydedilenlerden çıkar
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -79,7 +92,6 @@ export default function SavedScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f6fa',
   },
   listContent: {
     padding: 16,
@@ -97,16 +109,13 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: '#ffeef1',
   },
   quickRemoveText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#eb3b5a',
   },
   emptyContainer: {
     flex: 1,
-    backgroundColor: '#f5f6fa',
     padding: 28,
     justifyContent: 'center',
     alignItems: 'center',
@@ -114,13 +123,11 @@ const styles = StyleSheet.create({
   emptyHeading: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#1e272e',
     marginTop: 12,
     marginBottom: 8,
   },
   emptyDescription: {
     fontSize: 14,
-    color: '#485460',
     textAlign: 'center',
     lineHeight: 21,
   },

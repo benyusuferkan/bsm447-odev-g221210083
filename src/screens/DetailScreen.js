@@ -9,11 +9,13 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { calculateReadingTime, countWords } from '../constants/api';
+import { useTheme } from '../context/ThemeContext';
 import { isPostSaved, toggleSavedPost } from '../utils/storage';
 
 export default function DetailScreen({ route, navigation }) {
   // Secilen kayit navigasyon parametresiyle (route.params) alinir
   const { post } = route.params || {};
+  const { colors } = useTheme();
   const [isSaved, setIsSaved] = useState(false);
 
   // Ekran odaklandiginda yazinin kayit durumunu AsyncStorage'dan kontrol eder
@@ -37,8 +39,10 @@ export default function DetailScreen({ route, navigation }) {
 
   if (!post) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.emptyText}>Yazı bilgisi bulunamadı.</Text>
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+          Yazı bilgisi bulunamadı.
+        </Text>
       </View>
     );
   }
@@ -68,47 +72,76 @@ export default function DetailScreen({ route, navigation }) {
   const tags = Array.isArray(post.tags) ? post.tags : [];
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.articleCard}>
-        <Text style={styles.title}>{post.title}</Text>
+    <ScrollView
+      contentContainerStyle={[
+        styles.container,
+        { backgroundColor: colors.background },
+      ]}
+    >
+      <View
+        style={[
+          styles.articleCard,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+        ]}
+      >
+        <Text style={[styles.title, { color: colors.text }]}>{post.title}</Text>
 
         <View style={styles.readingRow}>
-          <Ionicons name="time-outline" size={16} color="#3c40c6" />
-          <Text style={styles.readingText}>
+          <Ionicons name="time-outline" size={16} color={colors.primary} />
+          <Text style={[styles.readingText, { color: colors.textSecondary }]}>
             Tahmini okuma süresi: {readingMinutes} dk ({wordCount} kelime)
           </Text>
         </View>
 
         {tags.length > 0 && (
           <View style={styles.tagsSection}>
-            <Text style={styles.sectionLabel}>
+            <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
               Etiketler (listelemek için dokunun)
             </Text>
             <View style={styles.tagsRow}>
               {tags.map((tag) => (
                 <TouchableOpacity
                   key={tag}
-                  style={styles.tagChip}
+                  style={[
+                    styles.tagChip,
+                    {
+                      backgroundColor: colors.primarySoft,
+                      borderColor: colors.primaryBorder,
+                    },
+                  ]}
                   activeOpacity={0.7}
                   onPress={() => handleTagPress(tag)}
                 >
-                  <Ionicons name="pricetag-outline" size={13} color="#3c40c6" />
-                  <Text style={styles.tagText}>#{tag}</Text>
+                  <Ionicons
+                    name="pricetag-outline"
+                    size={13}
+                    color={colors.primary}
+                  />
+                  <Text style={[styles.tagText, { color: colors.primary }]}>
+                    #{tag}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
         )}
 
-        <View style={styles.divider} />
+        <View
+          style={[styles.divider, { backgroundColor: colors.divider }]}
+        />
 
-        <Text style={styles.body}>{post.body}</Text>
+        <Text style={[styles.body, { color: colors.textBody }]}>
+          {post.body}
+        </Text>
       </View>
 
       <TouchableOpacity
         style={[
           styles.saveButton,
-          isSaved ? styles.removeButton : styles.addButton,
+          { backgroundColor: isSaved ? colors.danger : colors.primary },
         ]}
         activeOpacity={0.8}
         onPress={handleToggleSave}
@@ -123,25 +156,66 @@ export default function DetailScreen({ route, navigation }) {
         </Text>
       </TouchableOpacity>
 
-      <View style={styles.statsCard}>
-        <Text style={styles.sectionLabel}>Yazı İstatistikleri</Text>
+      <View
+        style={[
+          styles.statsCard,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          },
+        ]}
+      >
+        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+          Yazı İstatistikleri
+        </Text>
         <View style={styles.statsRow}>
-          <View style={styles.statBox}>
-            <Ionicons name="thumbs-down-outline" size={20} color="#eb3b5a" />
-            <Text style={styles.statValue}>{dislikes}</Text>
-            <Text style={styles.statLabel}>Beğenmeme</Text>
+          <View
+            style={[
+              styles.statBox,
+              { backgroundColor: colors.surfaceAlt },
+            ]}
+          >
+            <Ionicons
+              name="thumbs-down-outline"
+              size={20}
+              color={colors.danger}
+            />
+            <Text style={[styles.statValue, { color: colors.text }]}>
+              {dislikes}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+              Beğenmeme
+            </Text>
           </View>
 
-          <View style={styles.statBox}>
+          <View
+            style={[
+              styles.statBox,
+              { backgroundColor: colors.surfaceAlt },
+            ]}
+          >
             <Ionicons name="heart-outline" size={20} color="#ef5777" />
-            <Text style={styles.statValue}>{likes}</Text>
-            <Text style={styles.statLabel}>Beğeni</Text>
+            <Text style={[styles.statValue, { color: colors.text }]}>
+              {likes}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+              Beğeni
+            </Text>
           </View>
 
-          <View style={styles.statBox}>
-            <Ionicons name="eye-outline" size={20} color="#3c40c6" />
-            <Text style={styles.statValue}>{views}</Text>
-            <Text style={styles.statLabel}>Görüntülenme</Text>
+          <View
+            style={[
+              styles.statBox,
+              { backgroundColor: colors.surfaceAlt },
+            ]}
+          >
+            <Ionicons name="eye-outline" size={20} color={colors.primary} />
+            <Text style={[styles.statValue, { color: colors.text }]}>
+              {views}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+              Görüntülenme
+            </Text>
           </View>
         </View>
       </View>
@@ -152,7 +226,6 @@ export default function DetailScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: '#f5f6fa',
     flexGrow: 1,
     gap: 14,
   },
@@ -160,16 +233,14 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f6fa',
   },
   emptyText: {
     fontSize: 15,
-    color: '#485460',
   },
   articleCard: {
-    backgroundColor: '#ffffff',
     borderRadius: 12,
     padding: 18,
+    borderWidth: 1,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -179,7 +250,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#1e272e',
     lineHeight: 29,
     marginBottom: 10,
   },
@@ -191,7 +261,6 @@ const styles = StyleSheet.create({
   },
   readingText: {
     fontSize: 13,
-    color: '#485460',
     fontWeight: '500',
   },
   tagsSection: {
@@ -200,7 +269,6 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#808e9b',
     marginBottom: 8,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
@@ -214,27 +282,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#eef0ff',
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#d6daff',
   },
   tagText: {
     fontSize: 13,
-    color: '#3c40c6',
     fontWeight: '600',
   },
   divider: {
     height: 1,
-    backgroundColor: '#eceff4',
     marginVertical: 16,
   },
   body: {
     fontSize: 16,
     lineHeight: 26,
-    color: '#2f3640',
   },
   saveButton: {
     flexDirection: 'row',
@@ -250,21 +313,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 3,
   },
-  addButton: {
-    backgroundColor: '#3c40c6',
-  },
-  removeButton: {
-    backgroundColor: '#eb3b5a',
-  },
   saveButtonText: {
     color: '#ffffff',
     fontSize: 16,
     fontWeight: 'bold',
   },
   statsCard: {
-    backgroundColor: '#ffffff',
     borderRadius: 12,
     padding: 18,
+    borderWidth: 1,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -278,7 +335,6 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flex: 1,
-    backgroundColor: '#f8f9fc',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -287,10 +343,8 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#1e272e',
   },
   statLabel: {
     fontSize: 12,
-    color: '#485460',
   },
 });

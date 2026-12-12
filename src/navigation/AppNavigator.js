@@ -1,9 +1,15 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useTheme } from '../context/ThemeContext';
+import ThemeToggle from '../components/ThemeToggle';
 import ListScreen from '../screens/ListScreen';
 import DetailScreen from '../screens/DetailScreen';
 import SavedScreen from '../screens/SavedScreen';
@@ -13,11 +19,22 @@ const Stack = createNativeStackNavigator();
 
 // Alt sekmeler: Liste ve Kaydedilenler
 function MainTabs() {
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        tabBarActiveTintColor: '#3c40c6',
-        tabBarInactiveTintColor: '#808e9b',
+        headerStyle: {
+          backgroundColor: colors.surface,
+        },
+        headerTintColor: colors.text,
+        headerRight: () => <ThemeToggle />,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarIcon: ({ focused, color, size }) => {
           let iconName = 'newspaper-outline';
 
@@ -47,9 +64,31 @@ function MainTabs() {
 
 // Ana navigasyon: Detay ekrani alt sekmelerin ustunde Stack Navigator ile acilir
 export default function AppNavigator() {
+  const { isDark, colors } = useTheme();
+  const baseTheme = isDark ? DarkTheme : DefaultTheme;
+
+  const navigationTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+    },
+  };
+
   return (
-    <NavigationContainer>
-      <Stack.Navigator>
+    <NavigationContainer theme={navigationTheme}>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: colors.surface,
+          },
+          headerTintColor: colors.text,
+        }}
+      >
         <Stack.Screen
           name="MainTabs"
           component={MainTabs}
@@ -58,7 +97,10 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Detay"
           component={DetailScreen}
-          options={{ title: 'Yazı Detayı' }}
+          options={{
+            title: 'Yazı Detayı',
+            headerRight: () => <ThemeToggle compact />,
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>

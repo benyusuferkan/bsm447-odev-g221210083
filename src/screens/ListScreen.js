@@ -11,8 +11,10 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import PostCard from '../components/PostCard';
 import { DEFAULT_TAG, getPostsByTagUrl } from '../constants/api';
+import { useTheme } from '../context/ThemeContext';
 
 export default function ListScreen({ navigation, route }) {
+  const { colors } = useTheme();
   const [activeTag, setActiveTag] = useState(DEFAULT_TAG);
   const [posts, setPosts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -68,9 +70,9 @@ export default function ListScreen({ navigation, route }) {
 
   if (loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#3c40c6" />
-        <Text style={styles.statusText}>
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.statusText, { color: colors.textSecondary }]}>
           #{activeTag} etiketli yazılar yükleniyor...
         </Text>
       </View>
@@ -79,10 +81,12 @@ export default function ListScreen({ navigation, route }) {
 
   if (error) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{error}</Text>
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <Text style={[styles.errorText, { color: colors.danger }]}>
+          {error}
+        </Text>
         <TouchableOpacity
-          style={styles.retryButton}
+          style={[styles.retryButton, { backgroundColor: colors.primary }]}
           onPress={() => fetchPosts(activeTag)}
         >
           <Text style={styles.retryButtonText}>Tekrar Dene</Text>
@@ -92,16 +96,24 @@ export default function ListScreen({ navigation, route }) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.searchWrapper}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={18} color="#808e9b" />
+        <View
+          style={[
+            styles.searchBox,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <Ionicons name="search-outline" size={18} color={colors.textMuted} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.text }]}
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Yazı başlığına göre ara..."
-            placeholderTextColor="#808e9b"
+            placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
           />
@@ -110,24 +122,39 @@ export default function ListScreen({ navigation, route }) {
               onPress={() => setSearchQuery('')}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close-circle" size={18} color="#808e9b" />
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
             </TouchableOpacity>
           )}
         </View>
 
         <View style={styles.tagBar}>
-          <View style={styles.activeTagBadge}>
-            <Ionicons name="pricetag" size={13} color="#3c40c6" />
-            <Text style={styles.activeTagText}>Etiket: #{activeTag}</Text>
+          <View
+            style={[
+              styles.activeTagBadge,
+              {
+                backgroundColor: colors.primarySoft,
+                borderColor: colors.primaryBorder,
+              },
+            ]}
+          >
+            <Ionicons name="pricetag" size={13} color={colors.primary} />
+            <Text style={[styles.activeTagText, { color: colors.primary }]}>
+              Etiket: #{activeTag}
+            </Text>
           </View>
 
           {activeTag !== DEFAULT_TAG && (
             <TouchableOpacity
-              style={styles.resetTagButton}
+              style={[
+                styles.resetTagButton,
+                { backgroundColor: colors.primary },
+              ]}
               onPress={handleResetTag}
             >
               <Ionicons name="refresh-outline" size={14} color="#ffffff" />
-              <Text style={styles.resetTagText}>#{DEFAULT_TAG} varsayılanına dön</Text>
+              <Text style={styles.resetTagText}>
+                #{DEFAULT_TAG} varsayılanına dön
+              </Text>
             </TouchableOpacity>
           )}
         </View>
@@ -145,7 +172,7 @@ export default function ListScreen({ navigation, route }) {
           />
         )}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>
+          <Text style={[styles.emptyText, { color: colors.textMuted }]}>
             {normalizedQuery
               ? 'Sonuç bulunamadı.'
               : 'Bu etikette gösterilecek yazı bulunamadı.'}
@@ -159,7 +186,6 @@ export default function ListScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f6fa',
   },
   searchWrapper: {
     paddingHorizontal: 16,
@@ -170,18 +196,15 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 44,
     borderWidth: 1,
-    borderColor: '#dfe4ea',
     gap: 8,
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#1e272e',
     paddingVertical: 8,
   },
   tagBar: {
@@ -195,23 +218,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#eef0ff',
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#d6daff',
   },
   activeTagText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#3c40c6',
   },
   resetTagButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#3c40c6',
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 14,
@@ -227,7 +246,6 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    backgroundColor: '#f5f6fa',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
@@ -235,16 +253,13 @@ const styles = StyleSheet.create({
   statusText: {
     marginTop: 12,
     fontSize: 14,
-    color: '#485460',
   },
   errorText: {
     fontSize: 15,
-    color: '#d63031',
     textAlign: 'center',
     marginBottom: 16,
   },
   retryButton: {
-    backgroundColor: '#3c40c6',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
@@ -256,7 +271,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     textAlign: 'center',
-    color: '#808e9b',
     fontSize: 15,
     marginTop: 32,
   },
