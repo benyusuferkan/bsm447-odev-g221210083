@@ -33,3 +33,10 @@ React Native ve Expo kullanılarak geliştirilen **Blog Okuyucu** mobil uygulama
 npm install
 npx expo start
 ```
+
+## Android APK Üretimi (EAS Build)
+
+```bash
+eas build -p android --profile preview
+```
+
