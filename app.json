@@ -25,6 +25,12 @@
     "plugins": [
       "expo-font",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "583332dd-f419-4ce2-ab9b-2088aaebbbd0"
+      }
+    },
+    "owner": "way_nat"
   }
 }
