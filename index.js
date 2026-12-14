@@ -1,8 +1,8 @@
+// Expo uygulamasinin baslangic (giris) dosyasi
 import { registerRootComponent } from 'expo';
 
+// Ana uygulama bilesenini (App.js) iceri aktarir
 import App from './App';
 
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
+// Uygulamanin kok bilesenini hem Expo Go hem de APK derlemesi icin sisteme kaydeder
 registerRootComponent(App);

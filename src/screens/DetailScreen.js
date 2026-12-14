@@ -1,4 +1,6 @@
+// React ve ekran odaklandiginda calisan kanca / state araclari
 import React, { useCallback, useState } from 'react';
+// Uzun yazilar icin kaydirilabilir kapsayici (ScrollView), metin, buton ve View bilesenleri
 import {
   ScrollView,
   StyleSheet,
@@ -6,25 +8,36 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+// Ekran her gorunur oldugunda kayit durumunu tazelemek icin React Navigation kancasi
 import { useFocusEffect } from '@react-navigation/native';
+// Okuma suresi, etiket, yer imi ve istatistik ikonlari icin Ionicons seti
 import { Ionicons } from '@expo/vector-icons';
+// Kelime sayisi ve dakikada 200 kelimeye gore okuma suresi hesaplayan fonksiyonlar
 import { calculateReadingTime, countWords } from '../constants/api';
+// Aktif karanlik / aydinlik tema renklerine ulasan kanca
 import { useTheme } from '../context/ThemeContext';
+// Yazinin AsyncStorage'da kayitli olup olmadigini kontrol eden ve kaydeden/cikaran fonksiyonlar
 import { isPostSaved, toggleSavedPost } from '../utils/storage';
 
+// 2. Ana Ekran: Secilen yazinin tum ayrintilarini ve Kaydet / Cikar dugmesini gosteren Detay Ekrani
 export default function DetailScreen({ route, navigation }) {
-  // Secilen kayit navigasyon parametresiyle (route.params) alinir
+  // Secilen blog kaydi global degisken kullanilmadan navigasyon parametresiyle (route.params) alinir
+  // (API nesnesinde gelen alanlar: id, title, body, tags, reactions: { likes, dislikes }, views, userId)
   const { post } = route.params || {};
+
+  // Aktif temanin renk paletini alir
   const { colors } = useTheme();
+  // Bu yazinin Kaydedilenler listesinde olup olmadigini tutan state
   const [isSaved, setIsSaved] = useState(false);
 
-  // Ekran odaklandiginda yazinin kayit durumunu AsyncStorage'dan kontrol eder
+  // Ekran her odaklandiginda (ornegin Kaydedilenler'den silinip geri donuldugunde) kayit durumunu gunceller
   useFocusEffect(
     useCallback(() => {
       let active = true;
 
       if (post?.id != null) {
         isPostSaved(post.id).then((savedState) => {
+          // Bilesen hala ekrandaysa isSaved state'ini gunceller
           if (active) {
             setIsSaved(savedState);
           }
@@ -37,6 +50,7 @@ export default function DetailScreen({ route, navigation }) {
     }, [post?.id])
   );
 
+  // Eger parametre bos geldiyse cokmemesi icin bilgilendirme mesaji gosterir
   if (!post) {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
@@ -47,13 +61,13 @@ export default function DetailScreen({ route, navigation }) {
     );
   }
 
-  // Kaydet / Kaydedilenlerden cikar dugmesine basildiginda kalici listeyi gunceller
+  // Kaydet / Kaydedilenlerden cikar dugmesine basildiginda AsyncStorage uzerinde kaydi gunceller
   const handleToggleSave = async () => {
     const result = await toggleSavedPost(post);
     setIsSaved(result.saved);
   };
 
-  // Bir etiket cipine dokunuldugunda Liste ekranina o etiketi parametre olarak gonderir
+  // Konuya ozel beklenti: Bir etiket cipine dokunuldugunda Liste ekranina donup o etiketin yazilarini listeler
   const handleTagPress = (selectedTag) => {
     navigation.navigate('MainTabs', {
       screen: 'Liste',
@@ -64,20 +78,25 @@ export default function DetailScreen({ route, navigation }) {
     });
   };
 
+  // Govde metninin toplam kelime sayisini ve tahmini okuma suresini hesaplar
   const wordCount = countWords(post.body);
   const readingMinutes = calculateReadingTime(post.body);
+  // Istatistik degerlerini guvenli sekilde okur (yoksa 0 kullanir)
   const likes = post.reactions?.likes ?? 0;
   const dislikes = post.reactions?.dislikes ?? 0;
   const views = post.views ?? 0;
+  // Etiket listesini dizi olarak hazirlar
   const tags = Array.isArray(post.tags) ? post.tags : [];
 
   return (
+    // Icerik ekrana sigmazsa dikey kaydirma saglayan ana kapsayici
     <ScrollView
       contentContainerStyle={[
         styles.container,
         { backgroundColor: colors.background },
       ]}
     >
+      {/* Makale basligi, okuma suresi, etiket cipleri ve tam metni iceren ust kart */}
       <View
         style={[
           styles.articleCard,
@@ -87,8 +106,10 @@ export default function DetailScreen({ route, navigation }) {
           },
         ]}
       >
+        {/* Yazinin tam basligi */}
         <Text style={[styles.title, { color: colors.text }]}>{post.title}</Text>
 
+        {/* Kelime sayisindan hesaplanan tahmini okuma suresi satiri */}
         <View style={styles.readingRow}>
           <Ionicons name="time-outline" size={16} color={colors.primary} />
           <Text style={[styles.readingText, { color: colors.textSecondary }]}>
@@ -96,6 +117,7 @@ export default function DetailScreen({ route, navigation }) {
           </Text>
         </View>
 
+        {/* Konuya ozel beklenti: Etiketleri tiklanabilir cipler halinde gosteren bolum */}
         {tags.length > 0 && (
           <View style={styles.tagsSection}>
             <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
@@ -129,15 +151,20 @@ export default function DetailScreen({ route, navigation }) {
           </View>
         )}
 
+        {/* Etiketler ile makale metni arasindaki ince yatay cizgi */}
         <View
           style={[styles.divider, { backgroundColor: colors.divider }]}
         />
 
+        {/* Yazinin tam metni (body) */}
+        {/* (Not: Uzun metni once 3 satir gosterip "Devamini goster / Gizle" ile acmak gerekirse */}
+        {/*  Text bilesenine numberOfLines={expanded ? undefined : 3} prop'u verilir) */}
         <Text style={[styles.body, { color: colors.textBody }]}>
           {post.body}
         </Text>
       </View>
 
+      {/* Kayit durumuna gore yazisi ve rengi degisen Kaydet / Kaydedilenlerden cikar dugmesi */}
       <TouchableOpacity
         style={[
           styles.saveButton,
@@ -156,6 +183,9 @@ export default function DetailScreen({ route, navigation }) {
         </Text>
       </TouchableOpacity>
 
+      {/* K32 detay tablosunda istenen begenmeme (reactions.dislikes) ve diger istatistikleri gosteren kart */}
+      {/* (Not: API'den gelen henuz gosterilmemis ek alanlar: post.userId [Yazar ID] ve post.id [Yazi No]; */}
+      {/*  bilgileri iki sutunlu "Etiket <-> Deger" satirlar halinde gostermek icin flexDirection: 'row', justifyContent: 'space-between' kullanilir) */}
       <View
         style={[
           styles.statsCard,
@@ -169,6 +199,7 @@ export default function DetailScreen({ route, navigation }) {
           Yazı İstatistikleri
         </Text>
         <View style={styles.statsRow}>
+          {/* Begenmeme sayisi (reactions.dislikes) */}
           <View
             style={[
               styles.statBox,
@@ -188,6 +219,7 @@ export default function DetailScreen({ route, navigation }) {
             </Text>
           </View>
 
+          {/* Begeni sayisi (reactions.likes) */}
           <View
             style={[
               styles.statBox,
@@ -203,6 +235,7 @@ export default function DetailScreen({ route, navigation }) {
             </Text>
           </View>
 
+          {/* Goruntulenme sayisi (views) */}
           <View
             style={[
               styles.statBox,
@@ -223,11 +256,12 @@ export default function DetailScreen({ route, navigation }) {
   );
 }
 
+// Detay ekranina ait gorunum stilleri
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
-    flexGrow: 1,
-    gap: 14,
+    padding: 16, // Dis kenar boslugu
+    flexGrow: 1, // Icerik kisa olsa bile ekrani doldurur
+    gap: 14, // Kartlar ve kaydet butonu arasindaki dikey bosluk
   },
   centered: {
     flex: 1,
